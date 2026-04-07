@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Unitech Texmech{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.5"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600&family=Source+Sans+3:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#F7F5F0',
+                        surface: '#FFFFFF',
+                        border: '#DDD9D0',
+                        text: '#1C1A18',
+                        muted: '#6B6760',
+                        primary: '#1A4D6E',
+                        accent: '#C4622D',
+                        success: '#2D6A4F',
+                        warning: '#B5620A',
+                        danger: '#A52020',
+                    },
+                    fontFamily: {
+                        heading: ['Syne', 'sans-serif'],
+                        body: ['"Source Sans 3"', 'sans-serif'],
+                        accent: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: theme('colors.bg');
+            background-image: linear-gradient(theme('colors.border') 1px, transparent 1px),
+                              linear-gradient(90deg, theme('colors.border') 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: theme('colors.text');
+            font-family: theme('fontFamily.body');
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: theme('fontFamily.heading');
+        }
+        .font-accent {
+            font-family: theme('fontFamily.accent');
+        }
+        /* Fade-in with stagger */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+            opacity: 0;
+            transform: translateY(4px);
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Navbar -->
+    {% if user.is_authenticated %}
+    <header class="bg-surface border-b border-border shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center gap-3">
+                        <span class="font-heading font-semibold text-lg text-primary tracking-wide">Unitech Texmech</span>
+                    </div>
+                    <nav class="ml-8 flex space-x-8">
+                        <a href="{% url 'dashboard' %}" class="inline-flex items-center px-1 pt-1 border-b-2 {% if request.resolver_match.url_name == 'dashboard' %}border-primary text-text{% else %}border-transparent text-muted hover:text-text hover:border-border{% endif %} font-medium text-sm">Dashboard</a>
+                        <a href="{% url 'document_list' 'invoice' %}" class="inline-flex items-center px-1 pt-1 border-b-2 {% if 'document' in request.resolver_match.url_name %}border-primary text-text{% else %}border-transparent text-muted hover:text-text hover:border-border{% endif %} font-medium text-sm">Documents</a>
+                        <a href="{% url 'customer_list' %}" class="inline-flex items-center px-1 pt-1 border-b-2 {% if 'customer' in request.resolver_match.url_name %}border-primary text-text{% else %}border-transparent text-muted hover:text-text hover:border-border{% endif %} font-medium text-sm">Customers</a>
+                        <a href="{% url 'item_list' %}" class="inline-flex items-center px-1 pt-1 border-b-2 {% if 'item' in request.resolver_match.url_name %}border-primary text-text{% else %}border-transparent text-muted hover:text-text hover:border-border{% endif %} font-medium text-sm">Products</a>
+                        {% if user.role == 'admin' %}
+                        <a href="{% url 'settings_dashboard' %}" class="inline-flex items-center px-1 pt-1 border-b-2 {% if 'setting' in request.resolver_match.url_name or 'user' in request.resolver_match.url_name or 'series' in request.resolver_match.url_name %}border-primary text-text{% else %}border-transparent text-muted hover:text-text hover:border-border{% endif %} font-medium text-sm">Settings</a>
+                        {% endif %}
+                    </nav>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-sm text-muted mr-4">{{ user.full_name }} ({{ user.role }})</span>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="text-sm font-medium text-accent hover:text-danger">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

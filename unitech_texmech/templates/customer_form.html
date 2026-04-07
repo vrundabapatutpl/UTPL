@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Unitech Texmech{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl border border-border shadow-sm bg-surface fade-in">
+    <div class="px-6 py-4 border-b border-border bg-bg">
+        <h2 class="text-lg font-semibold text-text">{{ title }}</h2>
+    </div>
+    
+    <div class="p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="bg-red-50 text-danger p-4 text-sm border border-red-200 mb-6">
+                Please correct the errors below.
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label for="{{ form.company_name.id_for_label }}" class="block text-sm font-medium text-muted">Company Name</label>
+                    <div class="mt-1">{{ form.company_name }}</div>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="{{ form.address.id_for_label }}" class="block text-sm font-medium text-muted">Address</label>
+                    <div class="mt-1">{{ form.address }}</div>
+                </div>
+
+                <div>
+                    <label for="{{ form.state.id_for_label }}" class="block text-sm font-medium text-muted">State</label>
+                    <div class="mt-1">{{ form.state }}</div>
+                    <p class="mt-1 text-xs text-muted">Used for GST routing (CGST/SGST vs IGST)</p>
+                </div>
+
+                <div>
+                    <label for="{{ form.gst_number.id_for_label }}" class="block text-sm font-medium text-muted">GST Number</label>
+                    <div class="mt-1">{{ form.gst_number }}</div>
+                </div>
+
+                <div>
+                    <label for="{{ form.phone_number.id_for_label }}" class="block text-sm font-medium text-muted">Phone Number</label>
+                    <div class="mt-1">{{ form.phone_number }}</div>
+                </div>
+
+                <div>
+                    <label for="{{ form.email_address.id_for_label }}" class="block text-sm font-medium text-muted">Email Address (Optional)</label>
+                    <div class="mt-1">{{ form.email_address }}</div>
+                </div>
+            </div>
+
+            <div class="pt-5 border-t border-border mt-8 flex justify-end gap-3">
+                <a href="{% url 'customer_list' %}" class="bg-white border border-border text-text px-4 py-2 text-sm font-medium hover:bg-bg rounded-[4px] shadow-sm transition-colors">Cancel</a>
+                <button type="submit" class="bg-primary text-white border border-transparent px-4 py-2 text-sm font-medium hover:bg-[#153e58] rounded-[4px] shadow-sm transition-colors">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

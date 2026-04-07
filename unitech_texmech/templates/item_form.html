@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Unitech Texmech{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl border border-border shadow-sm bg-surface fade-in">
+    <div class="px-6 py-4 border-b border-border bg-bg">
+        <h2 class="text-lg font-semibold text-text">{{ title }}</h2>
+    </div>
+    
+    <div class="p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="bg-red-50 text-danger p-4 text-sm border border-red-200 mb-6">
+                Please correct the errors below.
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label for="{{ form.item_description.id_for_label }}" class="block text-sm font-medium text-muted">Item Description</label>
+                    <div class="mt-1">{{ form.item_description }}</div>
+                </div>
+
+                <div>
+                    <label for="{{ form.hsn_code.id_for_label }}" class="block text-sm font-medium text-muted">HSN Code</label>
+                    <div class="mt-1">{{ form.hsn_code }}</div>
+                </div>
+
+                <div>
+                    <label for="{{ form.default_unit_price.id_for_label }}" class="block text-sm font-medium text-muted">Default Unit Price (INR)</label>
+                    <div class="mt-1 relative rounded-md shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="text-muted sm:text-sm font-accent">₹</span>
+                        </div>
+                        {{ form.default_unit_price }}
+                    </div>
+                </div>
+
+                <div>
+                    <label for="{{ form.default_gst_rate.id_for_label }}" class="block text-sm font-medium text-muted">Default GST Rate (%)</label>
+                    <div class="mt-1">{{ form.default_gst_rate }}</div>
+                    <p class="mt-1 text-xs text-muted">Typically 0, 5, 12, 18, 28</p>
+                </div>
+            </div>
+
+            <div class="pt-5 border-t border-border mt-8 flex justify-end gap-3">
+                <a href="{% url 'item_list' %}" class="bg-white border border-border text-text px-4 py-2 text-sm font-medium hover:bg-bg rounded-[4px] shadow-sm transition-colors">Cancel</a>
+                <button type="submit" class="bg-primary text-white border border-transparent px-4 py-2 text-sm font-medium hover:bg-[#153e58] rounded-[4px] shadow-sm transition-colors">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Just a quick fix to add correct padding to money input
+    document.getElementById("{{ form.default_unit_price.id_for_label }}").classList.add("pl-7");
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+<ul class="border border-border shadow-sm bg-surface max-h-60 overflow-y-auto absolute w-full z-10 mt-1">
+    {% for customer in customers %}
+    <li class="px-4 py-2 hover:bg-bg cursor-pointer text-sm border-b border-border last:border-0" 
+        @click="selectCustomer('{{ customer.id }}', '{{ customer.company_name|escapejs }}', '{{ customer.state|escapejs }}', '{{ customer.gst_number|escapejs }}')">
+        <div class="font-medium text-text">{{ customer.company_name }}</div>
+        <div class="text-xs text-muted font-accent mt-1">GST: {{ customer.gst_number }} • {{ customer.state }}</div>
+    </li>
+    {% empty %}
+    <li class="px-4 py-3 text-sm text-muted text-center">No customers found. Add them in Customers module.</li>
+    {% endfor %}
+</ul>

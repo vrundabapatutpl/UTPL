@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Unitech Texmech{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <h1 class="text-2xl text-text font-semibold mb-6">Dashboard</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-surface p-6 border border-border flex flex-col justify-between shadow-sm">
+            <div>
+                <h2 class="text-xs font-medium text-muted uppercase tracking-wider">Invoices</h2>
+                <p class="mt-2 text-3xl font-accent text-primary">0</p>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'document_create' 'invoice' %}" class="text-accent text-sm font-medium hover:underline">Create Invoice &rarr;</a>
+            </div>
+        </div>
+        
+        <div class="bg-surface p-6 border border-border flex flex-col justify-between shadow-sm">
+            <div>
+                <h2 class="text-xs font-medium text-muted uppercase tracking-wider">Delivery Challans</h2>
+                <p class="mt-2 text-3xl font-accent text-primary">0</p>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'document_create' 'challan' %}" class="text-accent text-sm font-medium hover:underline">Create Challan &rarr;</a>
+            </div>
+        </div>
+
+        <div class="bg-surface p-6 border border-border flex flex-col justify-between shadow-sm">
+            <div>
+                <h2 class="text-xs font-medium text-muted uppercase tracking-wider">Quotations</h2>
+                <p class="mt-2 text-3xl font-accent text-primary">0</p>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'document_create' 'quotation' %}" class="text-accent text-sm font-medium hover:underline">Create Quotation &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ doc_name }} - {{ doc.document_number }}</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; color: #333; line-height: 1.5; margin: 0; padding: 20px; }
+        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #1a5276; padding-bottom: 10px; margin-bottom: 20px; }
+        .company-info { font-size: 11px; color: #555; }
+        .company-name { font-size: 24px; font-weight: bold; color: #1a5276; margin-bottom: 5px; }
+        .doc-title { font-size: 28px; text-transform: uppercase; color: #1a5276; letter-spacing: 2px; }
+        
+        .meta-box { border: 1px solid #ddd; padding: 10px; margin-bottom: 20px; width: 48%; display: inline-block; vertical-align: top; }
+        .meta-title { font-weight: bold; margin-bottom: 5px; background: #f9f9f9; padding: 5px; border-bottom: 1px solid #eee; }
+        
+        table.items { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        table.items th { background: #1a5276; color: white; padding: 8px; text-align: left; font-size: 11px; }
+        table.items td { border: 1px solid #ddd; padding: 8px; }
+        .right { text-align: right; }
+        .center { text-align: center; }
+        
+        .totals { float: right; width: 45%; border: 1px solid #ddd; }
+        .totals-row { display: flex; justify-content: space-between; padding: 5px 10px; border-bottom: 1px solid #eee; }
+        .totals-row.grand { font-weight: bold; font-size: 14px; background: #f9f9f9; border-bottom: none; color: #1a5276; }
+        
+        .footer { clear: both; margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 10px; text-align: center; color: #777; }
+        .clear { clear: both; }
+        
+        /* For weasyprint printing setup */
+        @page { size: A4; margin: 1cm; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="float: left; width: 60%">
+            <div class="company-name">Unitech Texmech Pvt. Ltd.</div>
+            <div class="company-info">
+                123 Industrial Estate, Phase 1<br>
+                Mumbai, Maharashtra, India 400001<br>
+                GSTIN: 27AAAAA0000A1Z5 | PAN: AAAAA0000A<br>
+                Email: info@unitechtexmech.com | Phone: +91 22 1234 5678
+            </div>
+        </div>
+        <div style="float: right; width: 35%; text-align: right;">
+            <div class="doc-title">{{ doc_name }}</div>
+            <div style="margin-top: 10px; font-size: 14px;"><strong>No:</strong> {{ doc.document_number|default:"DRAFT" }}</div>
+            <div><strong>Date:</strong> {{ doc.document_date|date:"d-M-Y" }}</div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div>
+        <div class="meta-box" style="float: left;">
+            <div class="meta-title">Billed To</div>
+            <div><strong>{{ doc.customer.company_name }}</strong></div>
+            <div>{{ doc.customer.address|linebreaksbr }}</div>
+            <div>State: {{ doc.customer.state }}</div>
+            {% if doc.customer.gst_number %}
+            <div>GSTIN: {{ doc.customer.gst_number }}</div>
+            {% endif %}
+            {% if doc.customer.phone_number %}
+            <div>Phone: {{ doc.customer.phone_number }}</div>
+            {% endif %}
+        </div>
+        <div class="meta-box" style="float: right;">
+            <div class="meta-title">Shipping / Dispatch</div>
+            <div><strong>Transaction:</strong> {{ doc.get_transaction_type_display }}</div>
+            <div><strong>Status:</strong> {{ doc.get_status_display }}</div>
+            {% if doc.currency != 'INR' %}
+            <div><strong>Currency:</strong> {{ doc.currency }} (Rate: {{ doc.exchange_rate }})</div>
+            {% endif %}
+            {% if doc.custom_field_1 %}<div>Delivery Note: {{ doc.custom_field_1 }}</div>{% endif %}
+            {% if doc.custom_field_2 %}<div>Ref / PO: {{ doc.custom_field_2 }}</div>{% endif %}
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <table class="items">
+        <thead>
+            <tr>
+                <th style="width: 5%">Sr</th>
+                <th style="width: 35%">Description of Goods</th>
+                <th style="width: 10%">HSN</th>
+                <th style="width: 10%" class="right">Qty</th>
+                <th style="width: 10%" class="right">Rate</th>
+                <th style="width: 10%" class="right">GST %</th>
+                <th style="width: 20%" class="right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td class="center">{{ forloop.counter }}</td>
+                <td>{{ item.item_description }}</td>
+                <td>{{ item.hsn_code }}</td>
+                <td class="right">{{ item.quantity }}</td>
+                <td class="right">{{ item.unit_price }}</td>
+                <td class="right">{{ item.gst_rate }}%</td>
+                <td class="right">{{ item.line_total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Totals -->
+    <div>
+        <div style="float: left; width: 50%; font-size: 11px;">
+            <p><strong>Terms and Conditions:</strong></p>
+            <ol style="padding-left: 15px; margin-top: 5px; color: #555;">
+                <li>Goods once sold will not be taken back.</li>
+                <li>Interest @ 18% p.a. will be charged if payment is delayed.</li>
+                <li>Subject to Mumbai Jurisdiction.</li>
+            </ol>
+        </div>
+        
+        <div class="totals" style="float: right">
+            <div class="totals-row">
+                <span style="float: left">Taxable Value:</span>
+                <span style="float: right">{{ doc.total_net_value }}</span>
+                <div class="clear"></div>
+            </div>
+            {% if doc.pf_charges %}
+            <div class="totals-row">
+                <span style="float: left">Packing & Fwd:</span>
+                <span style="float: right">{{ doc.pf_charges }}</span>
+                <div class="clear"></div>
+            </div>
+            {% endif %}
+            {% if doc.total_cgst > 0 %}
+            <div class="totals-row">
+                <span style="float: left">CGST:</span>
+                <span style="float: right">{{ doc.total_cgst }}</span>
+                <div class="clear"></div>
+            </div>
+            <div class="totals-row">
+                <span style="float: left">SGST:</span>
+                <span style="float: right">{{ doc.total_sgst }}</span>
+                <div class="clear"></div>
+            </div>
+            {% endif %}
+            {% if doc.total_igst > 0 %}
+            <div class="totals-row">
+                <span style="float: left">IGST:</span>
+                <span style="float: right">{{ doc.total_igst }}</span>
+                <div class="clear"></div>
+            </div>
+            {% endif %}
+            <div class="totals-row grand">
+                <span style="float: left">Grand Total:</span>
+                <span style="float: right">{{ doc.currency }} {{ doc.total_invoice_value }}</span>
+                <div class="clear"></div>
+            </div>
+        </div>
+        <div class="clear"></div>
+        <div style="text-align: right; margin-top: 60px; padding-right: 20px; font-weight: bold;">
+            For Unitech Texmech Pvt. Ltd.<br><br><br>
+            Authorized Signatory
+        </div>
+    </div>
+    
+    <div class="footer">
+        This is a computer generated document and does not require physical signature.
+    </div>
+</body>
+</html>

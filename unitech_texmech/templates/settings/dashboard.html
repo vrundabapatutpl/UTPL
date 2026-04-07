@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings - Unitech Texmech{% endblock %}
+
+{% block content %}
+<div class="fade-in space-y-6">
+    <div class="border-b border-border pb-4">
+        <h1 class="text-2xl text-text font-semibold">Settings & Configuration</h1>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <div class="bg-surface border border-border shadow-sm p-6 flex flex-col items-start gap-4">
+            <h2 class="text-lg font-semibold text-text">User Management</h2>
+            <p class="text-sm text-muted">Create staff members, manage roles, and deactivate accounts.</p>
+            <a href="{% url 'user_list' %}" class="bg-primary text-white px-4 py-2 text-sm font-medium hover:bg-[#153e58] rounded-[4px] shadow-sm transition-colors mt-auto">Manage Users</a>
+        </div>
+
+        <div class="bg-surface border border-border shadow-sm p-6 flex flex-col items-start gap-4">
+            <h2 class="text-lg font-semibold text-text">Number Series</h2>
+            <p class="text-sm text-muted">Configure sequence numbers and formats for invoices, challans, etc.</p>
+            <a href="{% url 'series_list' %}" class="bg-primary text-white px-4 py-2 text-sm font-medium hover:bg-[#153e58] rounded-[4px] shadow-sm transition-colors mt-auto">Manage Sequences</a>
+        </div>
+
+        <div class="bg-surface border border-border shadow-sm p-6 flex flex-col items-start gap-4">
+            <h2 class="text-lg font-semibold text-text">Document Export</h2>
+            <p class="text-sm text-muted">Export all document headers (Sales, Quotations, Challans) to a CSV dataset.</p>
+            <a href="{% url 'export_documents_csv' %}" class="bg-accent text-white px-4 py-2 text-sm font-medium hover:bg-[#c25a2e] rounded-[4px] shadow-sm transition-colors mt-auto">Export to CSV</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

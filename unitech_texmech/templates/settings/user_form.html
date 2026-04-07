@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Unitech Texmech{% endblock %}
+
+{% block content %}
+<div class="max-w-xl border border-border shadow-sm bg-surface fade-in">
+    <div class="px-6 py-4 border-b border-border bg-bg">
+        <h2 class="text-lg font-semibold text-text">{{ title }}</h2>
+    </div>
+    
+    <div class="p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="bg-red-50 text-danger p-4 text-sm border border-red-200 mb-6">
+                Please correct the errors below.
+                {{ form.errors }}
+            </div>
+            {% endif %}
+
+            <div class="space-y-6">
+                <div>
+                    <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-muted">Email (Login ID)</label>
+                    <div class="mt-1">{{ form.email }}</div>
+                </div>
+
+                <div>
+                    <label for="{{ form.full_name.id_for_label }}" class="block text-sm font-medium text-muted">Full Name</label>
+                    <div class="mt-1">{{ form.full_name }}</div>
+                </div>
+
+                <div>
+                    <label for="{{ form.role.id_for_label }}" class="block text-sm font-medium text-muted">Role</label>
+                    <div class="mt-1">{{ form.role }}</div>
+                    <p class="mt-1 text-xs text-muted">Admins have full access. Staff can only edit their own documents.</p>
+                </div>
+                
+                {% if form.is_active %}
+                <div>
+                    <label for="{{ form.is_active.id_for_label }}" class="flex items-center gap-2">
+                        {{ form.is_active }}
+                        <span class="text-sm font-medium text-muted">Active (can login)</span>
+                    </label>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="pt-5 border-t border-border mt-8 flex justify-end gap-3">
+                <a href="{% url 'user_list' %}" class="bg-white border border-border text-text px-4 py-2 text-sm font-medium hover:bg-bg rounded-[4px] shadow-sm transition-colors">Cancel</a>
+                <button type="submit" class="bg-primary text-white border border-transparent px-4 py-2 text-sm font-medium hover:bg-[#153e58] rounded-[4px] shadow-sm transition-colors">Save User</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

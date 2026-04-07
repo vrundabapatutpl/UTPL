@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Unitech Texmech{% endblock %}
+
+{% block content %}
+<div class="border border-border shadow-sm bg-surface fade-in" x-data="documentForm()">
+    <div class="px-6 py-4 border-b border-border bg-bg flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-text">{{ title }}</h2>
+    </div>
+    
+    <div class="p-6">
+        <form method="post" id="document-form" class="space-y-8">
+            {% csrf_token %}
+            {{ formset.management_form }}
+            
+            {% if form.errors or formset.errors %}
+            <div class="bg-red-50 text-danger p-4 text-sm border border-red-200 mb-6">
+                Please correct the errors below.
+                {{ form.errors }}
+                {{ formset.errors }}
+            </div>
+            {% endif %}
+
+            <!-- Header Section -->
+            <div class="grid grid-cols-1 gap-y-6 gap-x-6 sm:grid-cols-3">
+                <div class="sm:col-span-2 relative">
+                    <label class="block text-sm font-medium text-muted">Customer</label>
+                    {{ form.customer }}
+                    <div class="mt-1">{{ form.customer_search }}</div>
+                    <div id="customer-search-results"></div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-muted">Date</label>
+                    <div class="mt-1">{{ form.document_date }}</div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-muted">Transaction Type</label>
+                    <div class="mt-1">{{ form.transaction_type }}</div>
+                </div>
+
+                {% if doc_type == 'quotation' %}
+                <div>
+                    <label class="block text-sm font-medium text-muted">Currency</label>
+                    <div class="mt-1">{{ form.currency }}</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-muted">Exchange Rate</label>
+                    <div class="mt-1">{{ form.exchange_rate }}</div>
+                </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-sm font-medium text-muted">{{ form.custom_field_1.label }}</label>
+                    <div class="mt-1">{{ form.custom_field_1 }}</div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-muted">{{ form.custom_field_2.label }}</label>
+                    <div class="mt-1">{{ form.custom_field_2 }}</div>
+                </div>
+            </div>
+
+            <!-- Line Items Section -->
+            <div class="mt-8 border-t border-border pt-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-text">Line Items</h3>
+                    <button type="button" @click="addRow()" class="bg-white border border-border text-text px-3 py-1.5 text-sm font-medium hover:bg-bg rounded-[4px] shadow-sm transition-colors">+ Add Row</button>
+                </div>
+
+                <div class="bg-surface border border-border shadow-sm overflow-hidden overflow-x-auto">
+                    <table class="min-w-full divide-y divide-border">
+                        <thead class="bg-bg">
+                            <tr>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-muted uppercase w-80 min-w-[300px]">Item Description</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-muted uppercase w-24">HSN Code</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-muted uppercase w-24">Qty</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-muted uppercase w-32">Unit Price</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-muted uppercase w-24">GST %</th>
+                                <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-muted uppercase w-32">Total</th>
+                                <th scope="col" class="px-4 py-3 w-10"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="line-items-body" class="bg-surface divide-y divide-border">
+                            {% for form_item in formset %}
+                            <tr class="line-item-row" data-prefix="{{ formset.prefix }}-{{ forloop.counter0 }}">
+                                <td class="px-4 py-3 align-top flex flex-col gap-2 relative">
+                                    <div class="hidden">{{ form_item.id }}{{ form_item.DELETE }}{{ form_item.item }}{{ form_item.sort_order }}</div>
+                                    <div>{{ form_item.item_search }}</div>
+                                    <div class="item-search-results absolute z-10 w-full top-[50px]"></div>
+                                    <div>{{ form_item.item_description }}</div>
+                                </td>
+                                <td class="px-2 py-3 align-top">{{ form_item.hsn_code }}</td>
+                                <td class="px-2 py-3 align-top">{{ form_item.quantity }}</td>
+                                <td class="px-2 py-3 align-top">{{ form_item.unit_price }}</td>
+                                <td class="px-2 py-3 align-top">{{ form_item.gst_rate }}</td>
+                                <td class="px-4 py-3 align-top text-right font-accent row-total text-sm pt-5">0.00</td>
+                                <td class="px-2 py-3 align-top pt-5">
+                                    <button type="button" @click="removeRow($event)" class="text-danger hover:text-red-800 font-bold">&times;</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6">
+                <!-- Totals Section -->
+                <div class="sm:col-start-3 bg-bg p-4 border border-border shadow-sm space-y-3">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-muted">Packing & Fwd:</span>
+                        <div class="w-32">{{ form.pf_charges }}</div>
+                    </div>
+                    <div class="pt-4 border-t border-border">
+                        <label class="block text-sm font-medium text-muted mb-1">Status</label>
+                        {{ form.status }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-5 border-t border-border mt-8 flex justify-end gap-3">
+                <a href="{% url 'document_list' doc_type %}" class="bg-white border border-border text-text px-4 py-2 text-sm font-medium hover:bg-bg rounded-[4px] shadow-sm transition-colors">Cancel</a>
+                <button type="submit" class="bg-primary text-white border border-transparent px-4 py-2 text-sm font-medium hover:bg-[#153e58] rounded-[4px] shadow-sm transition-colors">Save Document</button>
+            </div>
+            
+            <!-- Hidden empty form for JS cloning -->
+            <div id="empty-form" style="display:none;">
+                <table>
+                    <tr class="line-item-row" data-prefix="{{ formset.prefix }}-__prefix__">
+                        <td class="px-4 py-3 align-top flex flex-col gap-2 relative">
+                            <div class="hidden">{{ formset.empty_form.id }}{{ formset.empty_form.DELETE }}{{ formset.empty_form.item }}{{ formset.empty_form.sort_order }}</div>
+                            <div>{{ formset.empty_form.item_search }}</div>
+                            <div class="item-search-results absolute z-10 w-full top-[50px]"></div>
+                            <div>{{ formset.empty_form.item_description }}</div>
+                        </td>
+                        <td class="px-2 py-3 align-top">{{ formset.empty_form.hsn_code }}</td>
+                        <td class="px-2 py-3 align-top">{{ formset.empty_form.quantity }}</td>
+                        <td class="px-2 py-3 align-top">{{ formset.empty_form.unit_price }}</td>
+                        <td class="px-2 py-3 align-top">{{ formset.empty_form.gst_rate }}</td>
+                        <td class="px-4 py-3 align-top text-right font-accent row-total text-sm pt-5">0.00</td>
+                        <td class="px-2 py-3 align-top pt-5">
+                            <button type="button" @click="removeRow($event)" class="text-danger hover:text-red-800 font-bold">&times;</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    function selectCustomer(id, name, state, gst) {
+        document.getElementById('id_customer_hidden').value = id;
+        document.getElementById('id_customer_search').value = name;
+        document.getElementById('customer-search-results').innerHTML = '';
+        
+        // Auto-set transaction type based on state parity
+        // Using "Maharashtra" as the hardcoded local state for demonstration since supplier state isn't in DB right now
+        // This can be changed later
+        const isInterstate = state.toLowerCase() !== 'maharashtra';
+        document.getElementById('id_transaction_type').value = isInterstate ? 'inter' : 'intra';
+        document.getElementById('id_transaction_type').dispatchEvent(new Event('change'));
+    }
+    
+    function selectItem(rowPrefix, id, desc, hsn, price, gst) {
+        document.querySelector(`[name="${rowPrefix}-item"]`).value = id;
+        document.querySelector(`[name="${rowPrefix}-item_search"]`).value = desc;
+        document.querySelector(`[name="${rowPrefix}-item_description"]`).value = desc;
+        document.querySelector(`[name="${rowPrefix}-hsn_code"]`).value = hsn;
+        document.querySelector(`[name="${rowPrefix}-unit_price"]`).value = price;
+        document.querySelector(`[name="${rowPrefix}-gst_rate"]`).value = gst;
+        
+        document.querySelectorAll('.item-search-results').forEach(el => el.innerHTML = '');
+        
+        const event = new Event('change');
+        document.querySelector(`[name="${rowPrefix}-unit_price"]`).dispatchEvent(event);
+    }
+    
+    function setupItemSearch(row) {
+        const searchInput = row.querySelector('.item-search-input');
+        const resultsDiv = row.querySelector('.item-search-results');
+        const prefix = row.getAttribute('data-prefix');
+        
+        if (searchInput && resultsDiv) {
+            searchInput.addEventListener('keyup', async (e) => {
+                if(e.target.value.length > 0) {
+                    const resp = await fetch(`/items/search/?q=${e.target.value}`);
+                    let html = await resp.text();
+                    html = html.replace(/selectItem\(rowId/g, `selectItem('${prefix}'`);
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = '';
+                }
+            });
+            // Hide dropdown if clicked outside
+            document.addEventListener('click', (e) => {
+                if (!searchInput.contains(e.target) && !resultsDiv.contains(e.target)) {
+                    resultsDiv.innerHTML = '';
+                }
+            });
+        }
+        
+        row.querySelectorAll('.calc-trigger').forEach(input => {
+            input.addEventListener('change', () => calculateRow(row));
+            input.addEventListener('keyup', () => calculateRow(row));
+        });
+    }
+    
+    async function calculateRow(row) {
+        const qty = row.querySelector('.row-qty').value || 0;
+        const price = row.querySelector('.row-price').value || 0;
+        const gst = row.querySelector('.row-gstrate').value || 0;
+        const type = document.getElementById('id_transaction_type').value;
+        
+        try {
+            const resp = await fetch(`/documents/calc-taxes/?quantity=${qty}&unit_price=${price}&gst_rate=${gst}&transaction_type=${type}`);
+            const data = await resp.json();
+            row.querySelector('.row-total').innerText = parseFloat(data.line_total).toFixed(2);
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function documentForm() {
+        return {
+            init() {
+                document.querySelectorAll('#line-items-body .line-item-row').forEach(row => {
+                    setupItemSearch(row);
+                    calculateRow(row);
+                });
+                
+                document.getElementById('id_transaction_type').addEventListener('change', () => {
+                    document.querySelectorAll('#line-items-body .line-item-row').forEach(row => calculateRow(row));
+                });
+            },
+            addRow() {
+                const formsetPrefix = 'line_items'; 
+                const totalFormsEl = document.getElementById(`id_${formsetPrefix}-TOTAL_FORMS`);
+                const formIdx = totalFormsEl.value;
+                
+                const emptyFormHtml = document.getElementById('empty-form').innerHTML;
+                const newRowHtml = emptyFormHtml.replace(/__prefix__/g, formIdx);
+                
+                // Add to body by creating temp wrapper
+                const tempDiv = document.createElement('tbody');
+                tempDiv.innerHTML = newRowHtml;
+                const newRow = tempDiv.querySelector('tr');
+                
+                document.getElementById('line-items-body').appendChild(newRow);
+                totalFormsEl.value = parseInt(formIdx) + 1;
+                
+                // Assign correct sort order if using sort_order
+                const sortOrderField = newRow.querySelector(`[name="${formsetPrefix}-${formIdx}-sort_order"]`);
+                if(sortOrderField) sortOrderField.value = formIdx;
+
+                setupItemSearch(newRow);
+            },
+            removeRow(event) {
+                const row = event.target.closest('tr');
+                const deleteInput = row.querySelector('input[name$="-DELETE"]');
+                if (deleteInput) {
+                    deleteInput.checked = true;
+                    row.style.display = 'none';
+                } else {
+                    row.remove();
+                }
+            }
+        }
+    }
+</script>
+{% endblock %}

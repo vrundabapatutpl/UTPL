@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ doc_name }}s - Unitech Texmech{% endblock %}
+
+{% block content %}
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center border-b border-border pb-4">
+        <h1 class="text-2xl text-text font-semibold">{{ doc_name }}s</h1>
+        <a href="{% url 'document_create' doc_type %}" class="bg-primary text-white px-4 py-2 text-sm font-medium hover:bg-[#153e58] rounded-[4px] shadow-sm transition-colors">
+            Create {{ doc_name }}
+        </a>
+    </div>
+
+    <div class="bg-surface border border-border shadow-sm overflow-hidden">
+        <table class="min-w-full divide-y divide-border">
+            <thead class="bg-bg">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">Date</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">Number</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">Customer</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">Status</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">Total Value</th>
+                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-muted uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-surface divide-y divide-border">
+                {% for doc in documents %}
+                <tr class="hover:bg-bg transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text">{{ doc.document_date|date:"d M Y" }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text font-accent">
+                        {% if doc.document_number %}{{ doc.document_number }}{% else %}<span class="text-muted italic">Draft</span>{% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text">{{ doc.customer.company_name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        {% if doc.status == 'final' %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-[4px] text-xs font-medium bg-green-100 text-green-800 border border-green-200">Final</span>
+                        {% else %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-[4px] text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">Draft</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text font-accent">{{ doc.currency }} {{ doc.total_invoice_value }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
+                        <a href="{% url 'document_edit' doc_type doc.pk %}" class="text-primary hover:text-accent font-medium mr-4 transition-colors">Edit</a>
+                        {% if doc.status == 'final' %}
+                        <a href="{% url 'document_print' doc.pk %}" target="_blank" class="text-muted hover:text-text font-medium transition-colors">Print</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-muted text-sm">
+                        No {{ doc_name }}s found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

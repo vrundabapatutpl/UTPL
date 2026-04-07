@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Unitech Texmech{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl border border-border shadow-sm bg-surface fade-in">
+    <div class="px-6 py-4 border-b border-border bg-bg">
+        <h2 class="text-lg font-semibold text-text">{{ title }}</h2>
+    </div>
+    
+    <div class="p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="bg-red-50 text-danger p-4 text-sm border border-red-200 mb-6">
+                Please correct the errors below.
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                <div>
+                    <label for="{{ form.document_type.id_for_label }}" class="block text-sm font-medium text-muted">Document Type</label>
+                    <div class="mt-1">{{ form.document_type }}</div>
+                </div>
+
+                <div>
+                    <label for="{{ form.financial_year.id_for_label }}" class="block text-sm font-medium text-muted">Financial Year</label>
+                    <div class="mt-1">{{ form.financial_year }}</div>
+                    <p class="mt-1 text-xs text-muted">e.g. 2025-26</p>
+                </div>
+
+                <div>
+                    <label for="{{ form.prefix.id_for_label }}" class="block text-sm font-medium text-muted">Prefix</label>
+                    <div class="mt-1">{{ form.prefix }}</div>
+                    <p class="mt-1 text-xs text-muted">e.g. INV, DC, QT</p>
+                </div>
+
+                <div>
+                    <label for="{{ form.current_sequence.id_for_label }}" class="block text-sm font-medium text-muted">Current Sequence</label>
+                    <div class="mt-1">{{ form.current_sequence }}</div>
+                    <p class="mt-1 text-xs text-muted">Last used number (0 for new)</p>
+                </div>
+
+                <div>
+                    <label for="{{ form.padding_digits.id_for_label }}" class="block text-sm font-medium text-muted">Padding Digits</label>
+                    <div class="mt-1">{{ form.padding_digits }}</div>
+                    <p class="mt-1 text-xs text-muted">e.g. 3 -> /001</p>
+                </div>
+
+                <div>
+                    <label for="{{ form.format_template.id_for_label }}" class="block text-sm font-medium text-muted">Format Template</label>
+                    <div class="mt-1">{{ form.format_template }}</div>
+                    <p class="mt-1 text-xs text-muted">Use {prefix}, {fy}, {seq}</p>
+                </div>
+            </div>
+
+            <div class="pt-5 border-t border-border mt-8 flex justify-end gap-3">
+                <a href="{% url 'series_list' %}" class="bg-white border border-border text-text px-4 py-2 text-sm font-medium hover:bg-bg rounded-[4px] shadow-sm transition-colors">Cancel</a>
+                <button type="submit" class="bg-primary text-white border border-transparent px-4 py-2 text-sm font-medium hover:bg-[#153e58] rounded-[4px] shadow-sm transition-colors">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

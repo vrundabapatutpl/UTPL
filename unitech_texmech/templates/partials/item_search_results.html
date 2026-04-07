@@ -1,0 +1,15 @@
+<ul class="border border-border shadow-sm bg-surface max-h-60 overflow-y-auto absolute w-full z-10 mt-1">
+    {% for item in items %}
+    <li class="px-4 py-2 hover:bg-bg cursor-pointer text-sm border-b border-border last:border-0" 
+        @click="selectItem(rowId, '{{ item.id }}', '{{ item.item_description|escapejs }}', '{{ item.hsn_code|escapejs }}', '{{ item.default_unit_price }}', '{{ item.default_gst_rate }}')">
+        <div class="font-medium text-text">{{ item.item_description }}</div>
+        <div class="text-xs text-muted flex gap-3 mt-1">
+            <span class="font-accent">HSN: {{ item.hsn_code }}</span>
+            <span class="font-accent text-primary">₹{{ item.default_unit_price }}</span>
+            <span class="font-accent text-accent">GST: {{ item.default_gst_rate }}%</span>
+        </div>
+    </li>
+    {% empty %}
+    <li class="px-4 py-3 text-sm text-muted text-center">No products found. Add them in Products module.</li>
+    {% endfor %}
+</ul>
